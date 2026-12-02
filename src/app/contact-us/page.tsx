@@ -101,6 +101,9 @@ export default function ContactUsPage() {
                                 <div className='contact-info__social'>
                                     <SocialIcons
                                         showLabel={false}
+                                        facebookUrl={contactInfo.facebookUrl}
+                                        instagramUrl={contactInfo.instagramUrl}
+                                        lineUrl={contactInfo.lineOaUrl}
                                         showIcons={{
                                             facebook: true,
                                             instagram: true,
