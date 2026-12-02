@@ -7,6 +7,12 @@ interface SocialIconsProps {
     labelText?: string;
     shareUrl?: string;
     shareText?: string;
+    /** Facebook page URL (e.g. from CMS). Without it the Facebook icon has no destination. */
+    facebookUrl?: string | null;
+    /** Instagram profile URL (e.g. from CMS). */
+    instagramUrl?: string | null;
+    /** LINE OA URL (e.g. from CMS). When set, LINE opens this URL instead of sharing the page. */
+    lineUrl?: string | null;
     showIcons?: {
         facebook?: boolean;
         instagram?: boolean;
@@ -94,6 +100,9 @@ export default function SocialIcons({
     labelText = "Share",
     shareUrl = typeof window !== "undefined" ? window.location.href : "",
     shareText = "",
+    facebookUrl,
+    instagramUrl,
+    lineUrl,
     showIcons = {
         facebook: true,
         instagram: true,
@@ -105,21 +114,39 @@ export default function SocialIcons({
     const [showToast, setShowToast] = useState(false);
     const linkIconRef = useRef<HTMLAnchorElement>(null);
 
-    const handleInstagramClick = useCallback((e: React.MouseEvent) => {
-        e.preventDefault();
-        // Open Instagram in new tab (you can customize this to your Instagram account URL)
-        window.open("https://instagram.com/passion.marine", "_blank", "noopener,noreferrer");
-    }, []);
+    const handleInstagramClick = useCallback(
+        (e: React.MouseEvent) => {
+            e.preventDefault();
+            window.open(
+                instagramUrl || "https://instagram.com/passion.marine",
+                "_blank",
+                "noopener,noreferrer"
+            );
+        },
+        [instagramUrl]
+    );
+
+    const handleFacebookClick = useCallback(
+        (e: React.MouseEvent) => {
+            e.preventDefault();
+            if (facebookUrl) window.open(facebookUrl, "_blank", "noopener,noreferrer");
+        },
+        [facebookUrl]
+    );
 
     const handleLineClick = useCallback(
         (e: React.MouseEvent) => {
             e.preventDefault();
+            if (lineUrl) {
+                window.open(lineUrl, "_blank", "noopener,noreferrer");
+                return;
+            }
             const url = encodeURIComponent(shareUrl);
             const text = shareText ? encodeURIComponent(shareText) : "";
             const lineShareUrl = `https://social-plugins.line.me/lineit/share?url=${url}${text ? `&text=${text}` : ""}`;
             window.open(lineShareUrl, "_blank", "width=600,height=600");
         },
-        [shareUrl, shareText]
+        [shareUrl, shareText, lineUrl]
     );
 
     const handleLinkClick = useCallback(
@@ -162,11 +189,11 @@ export default function SocialIcons({
         const allSocialLinks = [
             {
                 name: "Facebook",
-                href: "#",
+                href: facebookUrl || "#",
                 icon: <FacebookIcon />,
                 alt: "Facebook",
                 key: "facebook",
-                onClick: undefined,
+                onClick: handleFacebookClick,
             },
             {
                 name: "Instagram",
@@ -208,7 +235,15 @@ export default function SocialIcons({
                     return true;
             }
         });
-    }, [showIcons, handleInstagramClick, handleLineClick, handleLinkClick, copied]);
+    }, [
+        showIcons,
+        facebookUrl,
+        handleFacebookClick,
+        handleInstagramClick,
+        handleLineClick,
+        handleLinkClick,
+        copied,
+    ]);
 
     return (
         <>
